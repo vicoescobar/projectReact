@@ -8,6 +8,7 @@ import MyBookingsPage from './pages/MyBookingsPage'
 import RoomAdminPage from './pages/RoomAdminPage'
 import RoomListPage from './pages/RoomListPage'
 import RoomPlanningPage from './pages/RoomPlanningPage'
+import UsersAdminPage from './pages/UsersAdminPage'
 
 export default function App() {
   const { user, loading, logout } = useAuth()
@@ -20,7 +21,12 @@ export default function App() {
     { to: '/', label: 'Salles', end: true },
     { to: '/find', label: 'Trouver une salle' },
     { to: '/me', label: 'Mes réservations' },
-    ...(user?.role === 'ADMIN' ? [{ to: '/admin', label: 'Administration' }] : []),
+    ...(user?.role === 'ADMIN'
+      ? [
+          { to: '/admin', label: 'Administration' },
+          { to: '/users', label: 'Utilisateurs' },
+        ]
+      : []),
   ]
 
   return (
@@ -32,6 +38,7 @@ export default function App() {
         <Route path="/find" element={<ProtectedRoute><FindRoomPage /></ProtectedRoute>} />
         <Route path="/me" element={<ProtectedRoute><MyBookingsPage /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute adminOnly><RoomAdminPage /></ProtectedRoute>} />
+        <Route path="/users" element={<ProtectedRoute adminOnly><UsersAdminPage /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
       </Routes>
     </Layout>
