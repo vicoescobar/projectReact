@@ -1,14 +1,35 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { PageHeader } from '../components/layout'
+import {
+  Alert,
+  Button,
+  Card,
+  CardMeta,
+  CardTitle,
+  CheckboxGroup,
+  EmptyState,
+  Grid,
+  Input,
+  Row,
+  Section,
+  Select,
+  Stack,
+} from '../components/ui'
+import { EQUIPMENT_LABELS, EQUIPMENT_LIST } from '../constants/equipment'
 import { mockApi, type ApiError, type Equipment, type RoomDto } from '../mocks/api'
 
-const EQUIPMENT_LABELS: Record<Equipment, string> = { SCREEN: 'Écran', VISIO: 'Visio', WHITEBOARD: 'Tableau blanc' }
 const pad = (n: number) => String(n).padStart(2, '0')
 
 function tomorrow(): string {
   const d = new Date(Date.now() + 86_400_000)
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
+
+const equipmentOptions = EQUIPMENT_LIST.map((value) => ({
+  value,
+  label: EQUIPMENT_LABELS[value],
+}))
 
 export default function FindRoomPage() {
   const [date, setDate] = useState(tomorrow)
@@ -54,80 +75,97 @@ export default function FindRoomPage() {
   const times = Array.from({ length: 25 }, (_, i) => `${pad(8 + Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`)
 
   return (
-    <div className="narrow-page">
-      <div className="page-header">
-        <div>
-          <h1>Trouver une salle libre</h1>
-          <p>Indiquez le créneau et vos besoins : seules les salles disponibles s'affichent.</p>
-        </div>
-      </div>
+    <Section narrow topSpacing={false}>
+      <PageHeader
+        title="Trouver une salle libre"
+        description="Indiquez le créneau et vos besoins : seules les salles disponibles s'affichent."
+      />
 
-      <form className="card stack" onSubmit={search}>
-        <div className="form-grid">
-          <label className="field">
-            <span>Date</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </label>
-          <label className="field">
-            <span>Participants</span>
-            <input type="number" min={1} value={attendees} onChange={(e) => setAttendees(Number(e.target.value))} />
-          </label>
-          <label className="field">
-            <span>De</span>
-            <select value={from} onChange={(e) => setFrom(e.target.value)}>
-              {times.slice(0, -1).map((t) => <option key={t}>{t}</option>)}
-            </select>
-          </label>
-          <label className="field">
-            <span>À</span>
-            <select value={to} onChange={(e) => setTo(e.target.value)}>
-              {times.slice(1).map((t) => <option key={t}>{t}</option>)}
-            </select>
-          </label>
-        </div>
-        <fieldset className="row find-equipment">
-          <legend>Équipements nécessaires</legend>
-          {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((k) => (
-            <label key={k} className="field field--inline">
-              <input
-                type="checkbox"
-                checked={equipment.includes(k)}
-                onChange={(e) => setEquipment(e.target.checked ? [...equipment, k] : equipment.filter((x) => x !== k))}
-              />
-              {EQUIPMENT_LABELS[k]}
-            </label>
-          ))}
-        </fieldset>
-        <label className="field">
-          <span>Objet de la réunion</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
-        </label>
-        <button className="btn btn--primary" disabled={loading}>{loading ? 'Recherche…' : 'Rechercher'}</button>
-      </form>
+      <Card as="form" stack onSubmit={search}>
+        <Grid variant="twoColumns">
+          <Input
+            label="Date"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+          <Input
+            label="Participants"
+            type="number"
+            min={1}
+            value={attendees}
+            onChange={(e) => setAttendees(Number(e.target.value))}
+          />
+          <Select
+            label="De"
+            value={from}
+            options={times.slice(0, -1).map((t) => ({ value: t, label: t }))}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Select
+            label="À"
+            value={to}
+            options={times.slice(1).map((t) => ({ value: t, label: t }))}
+            onChange={(e) => setTo(e.target.value)}
+          />
+        </Grid>
 
-      {error && <div className="alert alert--error section">{error.fields ? Object.values(error.fields).join(' · ') : error.message}</div>}
-      {booked && <div className="alert alert--success section">Salle {booked} réservée. <Link to="/me">Voir mes réservations</Link></div>}
+        <CheckboxGroup
+          legend="Équipements nécessaires"
+          options={equipmentOptions}
+          selected={equipment}
+          onChange={setEquipment}
+        />
+
+        <Input
+          label="Objet de la réunion"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
+        />
+        <Button variant="primary" type="submit" disabled={loading}>
+          {loading ? 'Recherche…' : 'Rechercher'}
+        </Button>
+      </Card>
+
+      {error && (
+        <Alert variant="error" topSpacing>
+          {error.fields ? Object.values(error.fields).join(' · ') : error.message}
+        </Alert>
+      )}
+      {booked && (
+        <Alert variant="success" topSpacing>
+          Salle {booked} réservée. <Link to="/me">Voir mes réservations</Link>
+        </Alert>
+      )}
 
       {rooms && (
-        <div className="section">
-          <h2>{rooms.length} salle(s) libre(s)</h2>
+        <Section title={`${rooms.length} salle(s) libre(s)`}>
           {rooms.length === 0 ? (
-            <div className="empty">Aucune salle libre sur ce créneau : essayez un autre horaire.</div>
+            <EmptyState>Aucune salle libre sur ce créneau : essayez un autre horaire.</EmptyState>
           ) : (
-            <div className="stack">
+            <Stack>
               {rooms.map((r) => (
-                <div key={r.id} className="card row row--between">
-                  <div>
-                    <div className="card__title">{r.name}</div>
-                    <div className="card__meta">{r.floor} · {r.capacity} places · {r.equipment.map((e) => EQUIPMENT_LABELS[e]).join(', ') || 'sans équipement'}</div>
-                  </div>
-                  <button className="btn btn--primary btn--small" onClick={() => bookRoom(r)}>Réserver</button>
-                </div>
+                <Card key={r.id} as="article">
+                  <Row justify="between">
+                    <div>
+                      <CardTitle>{r.name}</CardTitle>
+                      <CardMeta>
+                        {r.floor} · {r.capacity} places ·{' '}
+                        {r.equipment.map((e) => EQUIPMENT_LABELS[e]).join(', ') || 'sans équipement'}
+                      </CardMeta>
+                    </div>
+                    <Button variant="primary" size="sm" onClick={() => bookRoom(r)}>
+                      Réserver
+                    </Button>
+                  </Row>
+                </Card>
               ))}
-            </div>
+            </Stack>
           )}
-        </div>
+        </Section>
       )}
-    </div>
+    </Section>
   )
 }

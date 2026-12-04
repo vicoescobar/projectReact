@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { PageHeader } from '../components/layout'
+import {
+  Alert,
+  Button,
+  Card,
+  CardMeta,
+  CardTitle,
+  EmptyState,
+  Input,
+  LoadingState,
+  Row,
+  Stack,
+} from '../components/ui'
 import { mockApi, type ApiError, type BookingDto } from '../mocks/api'
 
 const when = (b: BookingDto) =>
@@ -16,7 +29,10 @@ export default function MyBookingsPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi.myBookings().then(setBookings).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .myBookings()
+      .then(setBookings)
+      .catch((e: ApiError) => setError(e.message))
   }, [reload])
 
   async function save(b: BookingDto) {
@@ -43,45 +59,69 @@ export default function MyBookingsPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1>Mes réservations</h1>
-          <p>Vos réservations à venir.</p>
-        </div>
-      </div>
-      {error && <div className="alert alert--error">{error}</div>}
+      <PageHeader title="Mes réservations" description="Vos réservations à venir." />
+      {error && <Alert variant="error">{error}</Alert>}
       {!bookings ? (
-        <div className="loading">Chargement…</div>
+        <LoadingState />
       ) : bookings.length === 0 ? (
-        <div className="empty">Aucune réservation à venir. <Link to="/find">Trouver une salle</Link></div>
+        <EmptyState>
+          Aucune réservation à venir. <Link to="/find">Trouver une salle</Link>
+        </EmptyState>
       ) : (
-        <div className="stack">
+        <Stack>
           {bookings.map((b) => (
-            <div key={b.id} className="card">
+            <Card key={b.id} as="article">
               {editing === b.id ? (
-                <div className="row">
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
-                  <input className="booking-attendees" type="number" min={1} value={attendees} onChange={(e) => setAttendees(Number(e.target.value))} />
-                  <button className="btn btn--primary btn--small" onClick={() => save(b)}>Enregistrer</button>
-                  <button className="btn btn--ghost btn--small" onClick={() => setEditing(null)}>Annuler</button>
-                </div>
+                <Row>
+                  <Input
+                    aria-label="Objet de la réservation"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={120}
+                  />
+                  <Input
+                    aria-label="Nombre de participants"
+                    compactWidth
+                    type="number"
+                    min={1}
+                    value={attendees}
+                    onChange={(e) => setAttendees(Number(e.target.value))}
+                  />
+                  <Button variant="primary" size="sm" onClick={() => save(b)}>
+                    Enregistrer
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setEditing(null)}>
+                    Annuler
+                  </Button>
+                </Row>
               ) : (
-                <div className="row row--between">
+                <Row justify="between">
                   <div>
-                    <div className="card__title">{b.title}</div>
-                    <div className="card__meta">
+                    <CardTitle>{b.title}</CardTitle>
+                    <CardMeta>
                       <Link to={`/rooms/${b.roomId}`}>{b.roomName}</Link> · {when(b)} · {b.attendees} participant(s)
-                    </div>
+                    </CardMeta>
                   </div>
-                  <div className="row">
-                    <button className="btn btn--small" onClick={() => { setEditing(b.id); setTitle(b.title); setAttendees(b.attendees) }}>Modifier</button>
-                    <button className="btn btn--danger btn--small" onClick={() => cancel(b)}>Annuler</button>
-                  </div>
-                </div>
+                  <Row>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setEditing(b.id)
+                        setTitle(b.title)
+                        setAttendees(b.attendees)
+                      }}
+                    >
+                      Modifier
+                    </Button>
+                    <Button variant="danger" size="sm" onClick={() => cancel(b)}>
+                      Annuler
+                    </Button>
+                  </Row>
+                </Row>
               )}
-            </div>
+            </Card>
           ))}
-        </div>
+        </Stack>
       )}
     </div>
   )

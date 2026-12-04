@@ -1,0 +1,16 @@
+@use '../../../styles/tokens' as *;
+
+.fieldset {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  flex-wrap: wrap;
+  border: 1px solid $border;
+  border-radius: $radius-small;
+  padding: $space-3;
+
+  legend {
+    padding: 0 $space-2;
+    color: $text-muted;
+  }
+}

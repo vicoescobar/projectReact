@@ -1,5 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { PageHeader } from '../components/layout'
+import {
+  Alert,
+  BackLink,
+  Button,
+  Card,
+  Grid,
+  Input,
+  LoadingState,
+  PlanningGrid,
+  Row,
+  Select,
+  Text,
+} from '../components/ui'
 import { mockApi, type ApiError, type BookingDto, type RoomDto } from '../mocks/api'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -9,6 +23,11 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: 
 /** Créneaux de 30 minutes de 8 h à 20 h, sous forme de minutes depuis minuit. */
 const SLOTS = Array.from({ length: 24 }, (_, i) => 8 * 60 + i * 30)
 const label = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
+
+const DURATION_OPTIONS = [30, 60, 90, 120, 180, 240].map((d) => ({
+  value: d,
+  label: d >= 60 ? `${d / 60} h` : `${d} min`,
+}))
 
 function isoAt(date: string, minutes: number): string {
   const d = new Date(`${date}T00:00:00`)
@@ -31,12 +50,18 @@ export default function RoomPlanningPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi.listRooms(undefined, undefined, true).then((all) => setRoom(all.find((r) => r.id === id) ?? null)).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .listRooms(undefined, undefined, true)
+      .then((all) => setRoom(all.find((r) => r.id === id) ?? null))
+      .catch((e: ApiError) => setError(e.message))
   }, [id])
 
   useEffect(() => {
     setBookings(null)
-    mockApi.dayBookings(id, date).then(setBookings).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .dayBookings(id, date)
+      .then(setBookings)
+      .catch((e: ApiError) => setError(e.message))
   }, [id, date, reload])
 
   // occupation de chaque créneau de 30 minutes
@@ -64,7 +89,12 @@ export default function RoomPlanningPage() {
     if (start === null) return
     setFormError(null)
     try {
-      const b = await mockApi.book(id, { start: isoAt(date, start), end: isoAt(date, start + duration), title, attendees })
+      const b = await mockApi.book(id, {
+        start: isoAt(date, start),
+        end: isoAt(date, start + duration),
+        title,
+        attendees,
+      })
       setSuccess(`Salle réservée de ${hhmm(b.start)} à ${hhmm(b.end)}.`)
       setStart(null)
       setTitle('')
@@ -74,91 +104,112 @@ export default function RoomPlanningPage() {
     }
   }
 
-  if (error) return <div className="alert alert--error">{error}</div>
-  if (!room) return <div className="loading">Chargement…</div>
+  if (error) return <Alert variant="error">{error}</Alert>
+  if (!room) return <LoadingState />
+
+  const formattedDate = new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
   return (
     <div>
-      <Link to="/" className="back-link">← Salles</Link>
-      <div className="page-header">
-        <div>
-          <h1>{room.name}</h1>
-          <p>{room.floor} · {room.capacity} places {!room.active && '· salle désactivée'}</p>
-        </div>
-        <div className="row">
-          <button className="btn btn--small" onClick={() => shift(-1)}>← Veille</button>
-          <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setStart(null) }} />
-          <button className="btn btn--small" onClick={() => shift(1)}>Lendemain →</button>
-        </div>
-      </div>
+      <BackLink to="/" label="← Salles" />
+      <PageHeader
+        title={room.name}
+        description={`${room.floor} · ${room.capacity} places${!room.active ? ' · salle désactivée' : ''}`}
+        actions={
+          <Row>
+            <Button size="sm" onClick={() => shift(-1)}>
+              ← Veille
+            </Button>
+            <Input
+              type="date"
+              aria-label="Date du planning"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value)
+                setStart(null)
+              }}
+            />
+            <Button size="sm" onClick={() => shift(1)}>
+              Lendemain →
+            </Button>
+          </Row>
+        }
+      />
 
-      {success && <div className="alert alert--success">{success}</div>}
+      {success && <Alert variant="success">{success}</Alert>}
 
-      <div className="planning-layout">
-        <div className="card">
-          <h2>Planning du {new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+      <Grid variant="planning">
+        <Card>
+          <h2>Planning du {formattedDate}</h2>
           {!bookings ? (
-            <div className="loading">Chargement…</div>
+            <LoadingState />
           ) : (
-            <ol className="slots">
-              {SLOTS.map((m) => {
-                const b = taken.get(m)
-                const selected = start !== null && m >= start && m < start + duration
-                return (
-                  <li key={m} className={`slot${b ? ' slot--taken' : ''}${selected ? ' slot--selected' : ''}`}>
-                    <span className="slot__time">{label(m)}</span>
-                    {b ? (
-                      <span className="slot__booking">
-                        {b.title} <span className="muted small">— {b.userName}{b.mine ? ' (vous)' : ''}</span>
-                      </span>
-                    ) : (
-                      <button type="button" className="slot__free" disabled={!room.active} onClick={() => { setStart(m); setSuccess(null) }}>
-                        Libre
-                      </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
+            <PlanningGrid
+              slots={SLOTS}
+              taken={taken}
+              selectedStart={start}
+              duration={duration}
+              roomActive={room.active}
+              onSelectSlot={(m) => {
+                setStart(m)
+                setSuccess(null)
+              }}
+            />
           )}
-        </div>
+        </Card>
 
-        <form className="card stack planning-form" onSubmit={onSubmit}>
+        <Card as="form" stack sticky onSubmit={onSubmit}>
           <h2>Réserver</h2>
           {start === null ? (
-            <p className="muted">Cliquez sur un créneau libre pour commencer.</p>
+            <Text as="p" tone="muted">
+              Cliquez sur un créneau libre pour commencer.
+            </Text>
           ) : (
             <>
-              <p>Début : <strong>{label(start)}</strong> — fin : <strong>{label(start + duration)}</strong></p>
+              <p>
+                Début : <strong>{label(start)}</strong> — fin : <strong>{label(start + duration)}</strong>
+              </p>
               {formError && (
-                <div className="alert alert--error">
+                <Alert variant="error">
                   {formError.fields ? Object.values(formError.fields).join(' · ') : formError.message}
-                </div>
+                </Alert>
               )}
-              <label className="field">
-                <span>Durée</span>
-                <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-                  {[30, 60, 90, 120, 180, 240].map((d) => (
-                    <option key={d} value={d}>{d >= 60 ? `${d / 60} h` : `${d} min`}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>Objet</span>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
-              </label>
-              <label className="field">
-                <span>Participants (max {room.capacity})</span>
-                <input type="number" min={1} value={attendees} onChange={(e) => setAttendees(Number(e.target.value))} />
-              </label>
-              <div className="row">
-                <button className="btn btn--primary">Réserver</button>
-                <button type="button" className="btn btn--ghost" onClick={() => setStart(null)}>Annuler</button>
-              </div>
+              <Select
+                label="Durée"
+                value={duration}
+                options={DURATION_OPTIONS}
+                onChange={(e) => setDuration(Number(e.target.value))}
+              />
+              <Input
+                label="Objet"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                maxLength={120}
+              />
+              <Input
+                label={`Participants (max ${room.capacity})`}
+                type="number"
+                min={1}
+                value={attendees}
+                onChange={(e) => setAttendees(Number(e.target.value))}
+              />
+              <Row>
+                <Button variant="primary" type="submit">
+                  Réserver
+                </Button>
+                <Button variant="ghost" onClick={() => setStart(null)}>
+                  Annuler
+                </Button>
+              </Row>
             </>
           )}
-        </form>
-      </div>
+        </Card>
+      </Grid>
     </div>
   )
 }

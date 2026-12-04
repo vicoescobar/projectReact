@@ -1,0 +1,13 @@
+@use '../../../styles/tokens' as *;
+
+.toolbar {
+  display: flex;
+  gap: $space-3;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: $space-5;
+
+  > * {
+    min-width: 160px;
+  }
+}

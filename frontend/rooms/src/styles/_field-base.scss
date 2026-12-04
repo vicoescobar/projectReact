@@ -1,0 +1,42 @@
+@use 'tokens' as *;
+
+@mixin field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  > span {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $text-muted;
+  }
+}
+
+@mixin field-control {
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-small;
+  background: $surface;
+  width: 100%;
+
+  &:focus {
+    outline: 2px solid $accent-soft;
+    border-color: $accent;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: $bg;
+  }
+}
+
+@mixin field-error {
+  color: $danger;
+  font-size: 0.8rem;
+}
+
+@mixin field-hint {
+  color: $text-muted;
+  font-size: 0.8rem;
+}

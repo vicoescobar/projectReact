@@ -1,0 +1,13 @@
+@use '../../../styles/tokens' as *;
+
+.inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+
+  input {
+    width: auto;
+  }
+}

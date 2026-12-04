@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, NavLink, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { Layout, type NavItem } from './components/layout'
 import { mockApi, type UserDto } from './mocks/api'
 import FindRoomPage from './pages/FindRoomPage'
 import LoginPage from './pages/LoginPage'
@@ -39,44 +40,24 @@ function RequireAuth({ children, admin = false }: { children: ReactNode; admin?:
   return <>{children}</>
 }
 
-function Layout({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth()
-  if (!user) return <>{children}</>
-  return (
-    <div className="app">
-      <header className="app-header">
-        <div className="app-header__brand">Réservation de salles</div>
-        <nav className="app-header__nav">
-          <NavLink to="/" end>Salles</NavLink>
-          <NavLink to="/find">Trouver une salle</NavLink>
-          <NavLink to="/me">Mes réservations</NavLink>
-          {user.role === 'ADMIN' && <NavLink to="/admin">Administration</NavLink>}
-        </nav>
-        <div className="app-header__user">
-          <span className="app-header__name">{user.displayName}</span>
-          {user.role === 'ADMIN' && <span className="badge badge--accent">admin</span>}
-          <button className="btn btn--ghost btn--small" onClick={logout}>Déconnexion</button>
-        </div>
-      </header>
-      <main className="app-main">{children}</main>
-    </div>
-  )
-}
-
 export default function App() {
   const [user, setUser] = useState<UserDto | null>(null)
-  const value: AuthContextValue = {
-    user,
-    login: setUser,
-    logout: () => {
-      mockApi.logout()
-      setUser(null)
-    },
+  const logout = () => {
+    mockApi.logout()
+    setUser(null)
   }
+
+  const navItems: NavItem[] = [
+    { to: '/', label: 'Salles', end: true },
+    { to: '/find', label: 'Trouver une salle' },
+    { to: '/me', label: 'Mes réservations' },
+    ...(user?.role === 'ADMIN' ? [{ to: '/admin', label: 'Administration' }] : []),
+  ]
+
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ user, login: setUser, logout }}>
       <BrowserRouter>
-        <Layout>
+        <Layout user={user} navItems={navItems} onLogout={logout}>
           <Routes>
             <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
             <Route path="/" element={<RequireAuth><RoomListPage /></RequireAuth>} />

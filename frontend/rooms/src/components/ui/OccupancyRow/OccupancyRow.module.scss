@@ -1,0 +1,12 @@
+@use '../../../styles/tokens' as *;
+
+.occupancyRow {
+  display: grid;
+  grid-template-columns: 120px 1fr 200px;
+  align-items: center;
+  gap: $space-3;
+
+  @include narrow {
+    grid-template-columns: 1fr;
+  }
+}

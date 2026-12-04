@@ -1,0 +1,14 @@
+@use '../../../styles/tokens' as *;
+
+.section {
+  margin-top: $space-6;
+
+  > h2 {
+    margin-bottom: $space-3;
+  }
+}
+
+.narrow {
+  max-width: 720px;
+  margin: 0 auto;
+}

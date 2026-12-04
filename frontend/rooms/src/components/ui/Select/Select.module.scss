@@ -1,0 +1,17 @@
+@use '../../../styles/field-base' as *;
+
+.field {
+  @include field-wrapper;
+
+  select {
+    @include field-control;
+  }
+}
+
+.error {
+  @include field-error;
+}
+
+.hint {
+  @include field-hint;
+}

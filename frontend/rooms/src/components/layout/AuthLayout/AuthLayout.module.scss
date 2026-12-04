@@ -1,0 +1,50 @@
+@use '../../../styles/tokens' as *;
+
+.login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-5;
+  background: linear-gradient(160deg, $accent-soft, $bg 60%);
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  padding: $space-5;
+}
+
+.title {
+  color: $accent;
+}
+
+.subtitle {
+  color: $text-muted;
+}
+
+.demo {
+  border-top: 1px solid $border;
+  padding-top: $space-4;
+
+  h2 {
+    font-size: 0.95rem;
+    margin-bottom: $space-2;
+  }
+}
+
+.demoBody {
+  margin-bottom: $space-2;
+}
+
+.demoNote {
+  color: $text-muted;
+  font-size: 0.85rem;
+}

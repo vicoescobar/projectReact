@@ -103,7 +103,7 @@ test.describe('Parcours existants (non-régression)', () => {
     await page.getByRole('button', { name: 'Rechercher' }).click()
 
     await expect(page.getByRole('heading', { name: '2 salle(s) libre(s)' })).toBeVisible()
-    const curieCard = page.locator('.card', { hasText: 'Curie' })
+    const curieCard = page.getByRole('article').filter({ hasText: 'Curie' })
     await expect(curieCard).toBeVisible()
     await curieCard.getByRole('button', { name: 'Réserver' }).click()
 
@@ -118,23 +118,24 @@ test.describe('Parcours existants (non-régression)', () => {
     await expect(page).toHaveURL('/me')
     await expect(page.getByRole('heading', { name: 'Mes réservations' })).toBeVisible()
 
-    const firstBooking = page.locator('.card', { hasText: "Point d'équipe" })
+    const firstBooking = page.getByRole('article').filter({ hasText: "Point d'équipe" })
     await expect(firstBooking).toBeVisible()
-    await expect(page.locator('.card', { hasText: 'Réunion mensuelle' })).toBeVisible()
+    await expect(page.getByRole('article').filter({ hasText: 'Réunion mensuelle' })).toBeVisible()
 
     // Modifier la première réservation
     await firstBooking.getByRole('button', { name: 'Modifier' }).click()
-    await page.locator('.card input').first().fill('Point synchro')
-    await page.locator('.card input[type="number"]').fill('6')
+    await page.getByLabel('Objet de la réservation').fill('Point synchro')
+    await page.getByLabel('Nombre de participants').fill('6')
     await page.getByRole('button', { name: 'Enregistrer' }).click()
 
-    await expect(page.locator('.card', { hasText: 'Point synchro' })).toBeVisible()
+    const updatedBooking = page.getByRole('article').filter({ hasText: 'Point synchro' })
+    await expect(updatedBooking).toBeVisible()
     await expect(page.getByText(/6 participant\(s\)/)).toBeVisible()
 
     // Annuler la réservation modifiée
     page.once('dialog', (dialog) => dialog.accept())
-    await page.locator('.card', { hasText: 'Point synchro' }).getByRole('button', { name: 'Annuler' }).click()
-    await expect(page.locator('.card', { hasText: 'Point synchro' })).toHaveCount(0)
+    await updatedBooking.getByRole('button', { name: 'Annuler' }).click()
+    await expect(updatedBooking).toHaveCount(0)
   })
 
   test('Administration : accès restreint, création/modification de salle et taux d\'occupation', async ({ page }) => {
@@ -170,7 +171,7 @@ test.describe('Parcours existants (non-régression)', () => {
 
     // Taux d'occupation affiché
     await expect(page.getByRole('heading', { name: "Taux d'occupation" })).toBeVisible()
-    await expect(page.locator('.occupancy-row', { hasText: 'Turing' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Occupation Turing' })).toBeVisible()
 
     // Vérifier que Neumann apparaît dans Salles
     await page.getByRole('link', { name: 'Salles' }).click()

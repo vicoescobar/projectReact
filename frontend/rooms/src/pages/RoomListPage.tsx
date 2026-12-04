@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { PageHeader } from '../components/layout'
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Grid,
+  Input,
+  LoadingState,
+  RoomCard,
+  Select,
+  Toolbar,
+} from '../components/ui'
+import { EQUIPMENT_LABELS, EQUIPMENT_LIST } from '../constants/equipment'
 import { mockApi, type ApiError, type Equipment, type RoomDto } from '../mocks/api'
 
-const EQUIPMENT_LABELS: Record<Equipment, string> = { SCREEN: 'Écran', VISIO: 'Visio', WHITEBOARD: 'Tableau blanc' }
+const equipmentOptions = [
+  { value: '', label: 'Tous' },
+  ...EQUIPMENT_LIST.map((key) => ({ value: key, label: EQUIPMENT_LABELS[key] })),
+]
 
 export default function RoomListPage() {
   const [equipment, setEquipment] = useState<Equipment | ''>('')
@@ -20,50 +35,50 @@ export default function RoomListPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1>Salles de réunion</h1>
-          <p>Choisissez une salle pour voir son planning et réserver un créneau.</p>
-        </div>
-        <Link to="/find" className="btn btn--primary">Trouver une salle libre</Link>
-      </div>
+      <PageHeader
+        title="Salles de réunion"
+        description="Choisissez une salle pour voir son planning et réserver un créneau."
+        actions={
+          <Button to="/find" variant="primary">
+            Trouver une salle libre
+          </Button>
+        }
+      />
 
-      <div className="toolbar">
-        <label className="field">
-          <span>Équipement</span>
-          <select value={equipment} onChange={(e) => setEquipment(e.target.value as Equipment | '')}>
-            <option value="">Tous</option>
-            {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((k) => (
-              <option key={k} value={k}>{EQUIPMENT_LABELS[k]}</option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Places minimum</span>
-          <input type="number" min={1} value={minCapacity} onChange={(e) => setMinCapacity(e.target.value)} />
-        </label>
-      </div>
+      <Toolbar>
+        <Select
+          label="Équipement"
+          value={equipment}
+          options={equipmentOptions}
+          onChange={(e) => setEquipment(e.target.value as Equipment | '')}
+        />
+        <Input
+          label="Places minimum"
+          type="number"
+          min={1}
+          value={minCapacity}
+          onChange={(e) => setMinCapacity(e.target.value)}
+        />
+      </Toolbar>
 
-      {error && <div className="alert alert--error">{error}</div>}
+      {error && <Alert variant="error">{error}</Alert>}
       {!rooms ? (
-        <div className="loading">Chargement…</div>
+        <LoadingState />
       ) : rooms.length === 0 ? (
-        <div className="empty">Aucune salle ne correspond à ces critères.</div>
+        <EmptyState>Aucune salle ne correspond à ces critères.</EmptyState>
       ) : (
-        <div className="grid">
+        <Grid>
           {rooms.map((r) => (
-            <Link key={r.id} to={`/rooms/${r.id}`} className="card card--link room-card">
-              <div className="card__title">{r.name}</div>
-              <div className="card__meta">{r.floor} · {r.capacity} places</div>
-              <div className="row room-card__equipment">
-                {r.equipment.length === 0 && <span className="muted small">Aucun équipement</span>}
-                {r.equipment.map((e) => (
-                  <span key={e} className="badge badge--info">{EQUIPMENT_LABELS[e]}</span>
-                ))}
-              </div>
-            </Link>
+            <RoomCard
+              key={r.id}
+              id={r.id}
+              name={r.name}
+              floor={r.floor}
+              capacity={r.capacity}
+              equipment={r.equipment}
+            />
           ))}
-        </div>
+        </Grid>
       )}
     </div>
   )

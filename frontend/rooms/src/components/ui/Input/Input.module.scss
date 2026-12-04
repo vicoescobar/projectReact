@@ -1,0 +1,22 @@
+@use '../../../styles/tokens' as *;
+@use '../../../styles/field-base' as *;
+
+.field {
+  @include field-wrapper;
+
+  input {
+    @include field-control;
+  }
+}
+
+.error {
+  @include field-error;
+}
+
+.hint {
+  @include field-hint;
+}
+
+.compactWidth {
+  width: 80px;
+}
