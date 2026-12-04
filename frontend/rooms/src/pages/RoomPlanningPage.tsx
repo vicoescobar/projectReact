@@ -14,7 +14,8 @@ import {
   Select,
   Text,
 } from '../components/ui'
-import { mockApi, type ApiError, type BookingDto, type RoomDto } from '../mocks/api'
+import { bookingsApi, roomsApi } from '../api'
+import type { ApiError, BookingDto, RoomDto } from '../types'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const toDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -50,7 +51,7 @@ export default function RoomPlanningPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi
+    roomsApi
       .listRooms(undefined, undefined, true)
       .then((all) => setRoom(all.find((r) => r.id === id) ?? null))
       .catch((e: ApiError) => setError(e.message))
@@ -58,7 +59,7 @@ export default function RoomPlanningPage() {
 
   useEffect(() => {
     setBookings(null)
-    mockApi
+    bookingsApi
       .dayBookings(id, date)
       .then(setBookings)
       .catch((e: ApiError) => setError(e.message))
@@ -89,7 +90,7 @@ export default function RoomPlanningPage() {
     if (start === null) return
     setFormError(null)
     try {
-      const b = await mockApi.book(id, {
+      const b = await bookingsApi.book(id, {
         start: isoAt(date, start),
         end: isoAt(date, start + duration),
         title,

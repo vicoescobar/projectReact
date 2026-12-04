@@ -1,4 +1,4 @@
-import type { Equipment } from '../mocks/api'
+import type { Equipment } from '../types'
 
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   SCREEN: 'Écran',

@@ -1,5 +1,5 @@
 import { EQUIPMENT_LABELS } from '../../../constants/equipment'
-import type { Equipment } from '../../../mocks/api'
+import type { Equipment } from '../../../types'
 import { Badge } from '../Badge'
 import { Card } from '../Card'
 import { Row } from '../Row'

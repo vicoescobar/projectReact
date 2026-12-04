@@ -16,8 +16,9 @@ import {
   Select,
   Stack,
 } from '../components/ui'
+import { bookingsApi, roomsApi } from '../api'
 import { EQUIPMENT_LABELS, EQUIPMENT_LIST } from '../constants/equipment'
-import { mockApi, type ApiError, type Equipment, type RoomDto } from '../mocks/api'
+import type { ApiError, Equipment, RoomDto } from '../types'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -52,7 +53,7 @@ export default function FindRoomPage() {
     setError(null)
     setBooked(null)
     try {
-      setRooms(await mockApi.availableRooms(start(), end(), attendees, equipment))
+      setRooms(await roomsApi.availableRooms(start(), end(), attendees, equipment))
     } catch (e) {
       setError(e as ApiError)
       setRooms(null)
@@ -64,7 +65,7 @@ export default function FindRoomPage() {
   async function bookRoom(room: RoomDto) {
     setError(null)
     try {
-      await mockApi.book(room.id, { start: start(), end: end(), title, attendees })
+      await bookingsApi.book(room.id, { start: start(), end: end(), title, attendees })
       setBooked(room.name)
       setRooms((rooms ?? []).filter((r) => r.id !== room.id))
     } catch (e) {

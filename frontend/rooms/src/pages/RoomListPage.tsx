@@ -11,8 +11,9 @@ import {
   Select,
   Toolbar,
 } from '../components/ui'
+import { roomsApi } from '../api'
 import { EQUIPMENT_LABELS, EQUIPMENT_LIST } from '../constants/equipment'
-import { mockApi, type ApiError, type Equipment, type RoomDto } from '../mocks/api'
+import type { ApiError, Equipment, RoomDto } from '../types'
 
 const equipmentOptions = [
   { value: '', label: 'Tous' },
@@ -27,7 +28,8 @@ export default function RoomListPage() {
 
   useEffect(() => {
     setRooms(null)
-    mockApi
+    setError(null)
+    roomsApi
       .listRooms(equipment || undefined, minCapacity ? Number(minCapacity) : undefined)
       .then(setRooms)
       .catch((e: ApiError) => setError(e.message))

@@ -1,3 +1,5 @@
 export * from './AuthLayout'
 export * from './Layout'
 export * from './PageHeader'
+export { default as ProtectedRoute } from './ProtectedRoute'
+export type { ProtectedRouteProps } from './ProtectedRoute'

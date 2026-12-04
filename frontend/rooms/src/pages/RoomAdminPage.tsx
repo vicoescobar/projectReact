@@ -14,8 +14,9 @@ import {
   Stack,
   Table,
 } from '../components/ui'
+import { roomsApi } from '../api'
 import { EQUIPMENT_LABELS, EQUIPMENT_LIST } from '../constants/equipment'
-import { mockApi, type ApiError, type OccupancyDto, type RoomDto, type RoomRequest } from '../mocks/api'
+import type { ApiError, OccupancyDto, RoomDto, RoomRequest } from '../types'
 
 const EMPTY: RoomRequest = { name: '', floor: '', capacity: 6, equipment: [], active: true }
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -40,14 +41,14 @@ export default function RoomAdminPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi
+    roomsApi
       .listRooms(undefined, undefined, true)
       .then(setRooms)
       .catch((e: ApiError) => setError(e))
   }, [reload])
 
   useEffect(() => {
-    mockApi
+    roomsApi
       .occupancy(from, to)
       .then(setOccupancy)
       .catch((e: ApiError) => setError(e))
@@ -57,8 +58,8 @@ export default function RoomAdminPage() {
     event.preventDefault()
     setError(null)
     try {
-      if (editingId) await mockApi.updateRoom(editingId, form)
-      else await mockApi.createRoom(form)
+      if (editingId) await roomsApi.updateRoom(editingId, form)
+      else await roomsApi.createRoom(form)
       setForm(EMPTY)
       setEditingId(null)
       setReload((n) => n + 1)

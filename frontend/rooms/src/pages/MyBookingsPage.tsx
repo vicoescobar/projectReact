@@ -13,7 +13,8 @@ import {
   Row,
   Stack,
 } from '../components/ui'
-import { mockApi, type ApiError, type BookingDto } from '../mocks/api'
+import { bookingsApi } from '../api'
+import type { ApiError, BookingDto } from '../types'
 
 const when = (b: BookingDto) =>
   `${new Date(b.start).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}, ` +
@@ -29,7 +30,7 @@ export default function MyBookingsPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi
+    bookingsApi
       .myBookings()
       .then(setBookings)
       .catch((e: ApiError) => setError(e.message))
@@ -38,7 +39,7 @@ export default function MyBookingsPage() {
   async function save(b: BookingDto) {
     setError(null)
     try {
-      await mockApi.updateBooking(b.id, { start: b.start, end: b.end, title, attendees })
+      await bookingsApi.updateBooking(b.id, { start: b.start, end: b.end, title, attendees })
       setEditing(null)
       setReload((n) => n + 1)
     } catch (e) {
@@ -50,7 +51,7 @@ export default function MyBookingsPage() {
   async function cancel(b: BookingDto) {
     if (!window.confirm(`Annuler la réservation « ${b.title} » ?`)) return
     try {
-      await mockApi.cancelBooking(b.id)
+      await bookingsApi.cancelBooking(b.id)
       setReload((n) => n + 1)
     } catch (e) {
       setError((e as ApiError).message)
